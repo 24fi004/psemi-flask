@@ -1,18 +1,18 @@
-from flask import Flask,render_template,request,redirect,url_for
+from flask import Flask,render_template,request,redirect
 from flask_sqlalchemy import SQLAlchemy
 app = Flask(__name__)
 app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///todo.db"
 db = SQLAlchemy(app)
+
 class Todo(db.Model):
- id = db.Column(db.Integer, primary_key=True)
- title = db.Column(db.String(100))
- details = db.Column(db.String(100))
+    id = db.Column(db.Integer, primary_key=True)
+    title = db.Column(db.String(100))
+    details = db.Column(db.String(100))
 
 @app.route("/")
 def index():
     tasks = Todo.query.all()
     return render_template("index.html", tasks=tasks)
-
 
 @app.route("/create", methods=["POST"])
 def create():
@@ -30,9 +30,13 @@ def delete(id):
     db.session.commit()
     return redirect('/')
 
+@app.route('/update/<int:id>',methods=["POST"])
 def update(id):
-   
-
+    update_task = db.session.get(Todo, id)
+    update_task.title = request.form.get("title")
+    update_task.details = request.form.get("details")
+    db.session.commit()
+    return redirect('/')
 
 if __name__ == "__main__":
     app.run(debug=True)
